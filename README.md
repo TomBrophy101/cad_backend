@@ -12,3 +12,4 @@ flake8 app tests
 pytest -v tests
 
 uvicorn app.main:app --reload
+
