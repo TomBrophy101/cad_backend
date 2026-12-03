@@ -1,16 +1,18 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base
-from sqlalchemy.orm import sessionmaker
 from os import environ
+from sqlalchemy import create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Try the DATABASE_URL (e.g. RDS Postgres)
-try:
-    engine = create_engine(environ["DATABASE_URL"])
-except:
-    engine = create_engine("sqlite:///./test.db", connect_args={"check_same_thread": False})
+DATABASE_URL = environ.get("DATABASE_URL", "sqlite:///./test.db")
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
-# Create a SessionLocal class for database sessions
+connect_args = (
+    {"check_same_thread": False}
+    if DATABASE_URL.startswith("sqlite")
+    else {}
+)
+
+engine = create_engine(DATABASE_URL, connect_args=connect_args)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# Create a Base class for our models
 Base = declarative_base()

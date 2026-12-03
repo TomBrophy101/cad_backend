@@ -4,5 +4,5 @@ sqlalchemy
 aiosqlite
 flake8
 pytest
-httpx2
+httpx
 psycopg2-binary
