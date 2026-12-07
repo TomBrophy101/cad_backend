@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local database, logs & secrets
+*.db
+server.log
+.env
+
+# Editor & OS
+.vscode/
+.DS_Store
