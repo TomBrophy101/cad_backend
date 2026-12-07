@@ -25,6 +25,7 @@ app.add_middleware(
         "http://localhost:5174",
         "http://localhost:5173",
     ],
+    allow_origin_regex=r"https://.*\.onrender\.com",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
