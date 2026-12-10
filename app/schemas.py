@@ -11,6 +11,8 @@ class SignalBreakdown(BaseModel):
     synergy: int = 0
     dampened: bool = False
     reasons: list[str] = Field(default_factory=list)
+
+
 class ItemBase(BaseModel):
     username: str = Field(min_length=1)
     email: str = Field(min_length=1)
@@ -20,9 +22,11 @@ class ItemBase(BaseModel):
 class ItemCreate(ItemBase):
     pass
 
+
 class ReviewUpdate(BaseModel):
     verdict: str = Field(min_length=1)
     review_status: str = Field(default="OVERRIDDEN")
+
 
 class Item(ItemBase):
     id: int

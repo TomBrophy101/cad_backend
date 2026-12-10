@@ -81,10 +81,11 @@ def test_delete_item():
     response = client.get("/items/")
     assert len(response.json()) == number_of_items
 
+
 def test_nuanced_clone_detection():
     created_ids = []
     try:
-        base_handle = f"deleteMe_alice_{uuid.uuid4().hex[:5]}"
+        base_handle = f"alice_{uuid.uuid4().hex[:6]}"
         orig_res = client.post(
             "/items/",
             json={
@@ -101,7 +102,7 @@ def test_nuanced_clone_detection():
         assert orig_data["risk_score"] < 25
 
         # Same IP, unrelated handle/email/password -> shared Wi-Fi dampened
-        wifi_handle = f"deleteMe_bob_{uuid.uuid4().hex[:5]}"
+        wifi_handle = f"bob_{uuid.uuid4().hex[:6]}"
         wifi_res = client.post(
             "/items/",
             json={

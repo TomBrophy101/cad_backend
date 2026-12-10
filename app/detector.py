@@ -4,16 +4,16 @@ import hashlib
 import re
 
 LEFT_MAP = str.maketrans({
-    "0:": "o",
-    "1:": "i",
-    "3:": "e",
-    "4:": "a",
+    "0": "o",
+    "1": "i",
+    "3": "e",
+    "4": "a",
+    "5": "s",
+    "7": "t",
+    "8": "b",
+    "9": "g",
     "@": "a",
-    "5:": "s",
     "$": "s",
-    "7:": "t",
-    "8:": "b",
-    "9:": "g",
 })
 
 AFFIXES = (
@@ -38,12 +38,15 @@ DISPOSABLE_DOMAINS = (
     "throwawaymail.email",
 )
 
+
 def fingerprint_password(password: str) -> str:
     return hashlib.sha256(password.encode("utf-8")).hexdigest()
+
 
 def normalize_handle(username: str) -> str:
     cleaned = username.lower().translate(LEFT_MAP)
     return re.sub(r"[^a-z0-9]", "", cleaned)
+
 
 def extract_core_root(username: str) -> str:
     tokens = [
@@ -52,11 +55,12 @@ def extract_core_root(username: str) -> str:
         if t
     ]
     filtered = [
-        t for t in tokens 
+        t for t in tokens
         if t not in AFFIXES and not t.isdigit()
     ]
     base = "".join(filtered) if filtered else "".join(tokens)
     return re.sub(r"\d+$", "", base)
+
 
 def canonicalize_email(email: str) -> tuple[str, str, str]:
     lower = email.lower().strip()
@@ -69,12 +73,14 @@ def canonicalize_email(email: str) -> tuple[str, str, str]:
         domain = "gmail.com"
     return f"{local}@{domain}", local, domain
 
+
 def _as_utc(dt: datetime | None) -> datetime | None:
     if dt is None:
         return None
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
+
 
 def analyze_account(
     username: str,
@@ -132,7 +138,7 @@ def analyze_account(
             best_lexical = lex_score
         pair_score += lex_score
 
-        acc_canon, acc_local, _ =canonicalize_email(acc.email)
+        acc_canon, acc_local, _ = canonicalize_email(acc.email)
         em_score = 0
         if canon_email == acc_canon:
             em_score = 25
@@ -190,7 +196,7 @@ def analyze_account(
     dampened = False
     identity_linked = (best_lexical >= 16 or best_email >= 14 or best_cred > 0)
 
-    if burst_count > 0:
+    if burst_count > 0 and (identity_linked or burst_count >= 2):
         telemetry_score = 15
         reasons.append(
             f"Rapid signup burst ({burst_count} from same IP within 5m)"

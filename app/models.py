@@ -2,8 +2,11 @@ from datetime import datetime, timezone
 from sqlalchemy import Column, DateTime, Integer, String, Text
 from .database import Base
 
+
 def utc_now():
     return datetime.now(timezone.utc)
+
+
 class Item(Base):
     __tablename__ = "items"
 
@@ -21,4 +24,3 @@ class Item(Base):
     client_ip = Column(String, default="unknown")
     user_agent = Column(String, default="unknown")
     created_at = Column(DateTime, default=utc_now)
-
