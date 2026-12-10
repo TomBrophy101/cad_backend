@@ -80,3 +80,71 @@ def test_delete_item():
 
     response = client.get("/items/")
     assert len(response.json()) == number_of_items
+
+def test_nuanced_clone_detection():
+    created_ids = []
+    try:
+        base_handle = f"deleteMe_alice_{uuid.uuid4().hex[:5]}"
+        orig_res = client.post(
+            "/items/",
+            json={
+                "username": base_handle,
+                "email": f"{base_handle}@gmail.com",
+                "password": "UniqueOriginalPass!99",
+            },
+            headers={"X-Simulated-IP": "198.51.100.10"},
+        )
+        assert orig_res.status_code == 200
+        orig_data = orig_res.json()
+        created_ids.append(orig_data["id"])
+        assert orig_data["verdict"] == "AUTHENTIC"
+        assert orig_data["risk_score"] < 25
+
+        # Same IP, unrelated handle/email/password -> shared Wi-Fi dampened
+        wifi_handle = f"deleteMe_bob_{uuid.uuid4().hex[:5]}"
+        wifi_res = client.post(
+            "/items/",
+            json={
+                "username": wifi_handle,
+                "email": f"{wifi_handle}@yahoo.com",
+                "password": "CompletelyDifferent!42",
+            },
+            headers={"X-Simulated-IP": "198.51.100.10"},
+        )
+        assert wifi_res.status_code == 200
+        wifi_data = wifi_res.json()
+        created_ids.append(wifi_data["id"])
+        assert wifi_data["verdict"] == "AUTHENTIC"
+        assert wifi_data["signals"]["dampened"] is True
+
+        # Homoglyph + Gmail alias + password reuse + same IP -> Sybil clone
+        clone_handle = base_handle.replace("alice", "4l1ce") + "_official"
+        clone_res = client.post(
+            "/items/",
+            json={
+                "username": clone_handle,
+                "email": f"{base_handle}+clone@gmail.com",
+                "password": "UniqueOriginalPass!99",
+            },
+            headers={"X-Simulated-IP": "198.51.100.10"},
+        )
+        assert clone_res.status_code == 200
+        clone_data = clone_res.json()
+        created_ids.append(clone_data["id"])
+        assert clone_data["verdict"] == "COORDINATED_CLONE"
+        assert clone_data["risk_score"] >= 75
+        assert clone_data["matched_username"] == base_handle
+
+        # Human-in-the-loop override
+        patch_res = client.patch(
+            f"/items/{clone_data['id']}/review",
+            json={
+                "verdict": "AUTHENTIC",
+                "review_status": "VERIFIED_REAL",
+            },
+        )
+        assert patch_res.status_code == 200
+        assert patch_res.json()["review_status"] == "VERIFIED_REAL"
+    finally:
+        for item_id in created_ids:
+            client.delete(f"/items/{item_id}")
