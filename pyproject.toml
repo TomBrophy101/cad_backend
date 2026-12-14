@@ -1,7 +1,15 @@
 [project]
-name = "backendapp"
+name = "cad-backend"
 version = "0.1.0"
-requires-python = ">=3.14"
+description = "Clone Catcher account-impersonation and clone-detection FastAPI service"
+requires-python = ">=3.12"
 dependencies = [
     "fastapi[standard]>=0.163.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "flake8",
+    "pytest",
+    "httpx",
 ]
